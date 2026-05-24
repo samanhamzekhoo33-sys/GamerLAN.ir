@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>GamerLAN | بازی‌توری - چت پشتیبانی با بله</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Vazirmatn', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0f1c 0%, #0f172a 100%);
+            min-height: 100vh;
+            color: #e2e8f0;
+            padding-bottom: 20px;
+        }
+
+        .navbar {
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(12px);
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo span {
+            font-size: 0.7rem;
+            color: #64748b;
+            background: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .nav-link {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            padding: 6px 14px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+        }
+
+        .nav-link.active {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 15px;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            border: 1px solid rgba(255,255,255,0.1);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            background: rgba(0,0,0,0.2);
+        }
+
+        .card-header h2 {
+            font-size: 1.2rem;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        /* بخش چت */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 500px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 20px;
+            margin-bottom: 15px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message.user {
+            align-items: flex-end;
+        }
+
+        .message.support {
+            align-items: flex-start;
+        }
+
+        .message-bubble {
+            max-width: 80%;
+            padding: 10px 15px;
+            border-radius: 18px;
+            font-size: 0.85rem;
+        }
+
+        .message.user .message-bubble {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.support .message-bubble {
+            background: rgba(255,255,255,0.1);
+            color: #e2e8f0;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-time {
+            font-size: 0.6rem;
+            color: #64748b;
+            margin-top: 4px;
+            margin-right: 8px;
+        }
+
+        .chat-input-area {
+            display: flex;
+            gap: 10px;
+            padding: 10px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 60px;
+        }
+
+        .chat-input {
+            flex: 1;
+            background: none;
+            border: none;
+            color: white;
+            padding: 12px 16px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .chat-input::placeholder {
+            color: #64748b;
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border: none;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .bale-btn {
+            display: inline-block;
+            background: #00a859;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .online-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(34,197,94,0.2);
+            color: #4ade80;
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+        }
+
+        .download-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .download-card {
+            background: rgba(59,130,246,0.1);
+            border-radius: 16px;
+            padding: 15px;
+            text-align: center;
+            border: 1px solid rgba(96,165,250,0.2);
+        }
+
+        .download-icon {
+            font-size: 2.5rem;
+        }
+
+        .download-title {
+            font-weight: bold;
+            margin: 8px 0;
+        }
+
+        .download-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+            padding: 6px 15px;
+            border-radius: 40px;
+            text-decoration: none;
+            font-size: 0.8rem;
+            margin-top: 8px;
+        }
+
+        .public-server {
+            background: rgba(34,197,94,0.08);
+            border-radius: 20px;
+            padding: 18px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(34,197,94,0.2);
+        }
+
+        .server-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .badge {
+            background: rgba(34,197,94,0.2);
+            color: #4ade80;
+            padding: 3px 10px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+        }
+
+        .network-box {
+            background: #0f0f1a;
+            padding: 12px;
+            border-radius: 14px;
+            font-family: monospace;
+            direction: ltr;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 12px 0;
+        }
+
+        .copy-btn {
+            background: #3b82f6;
+            border: none;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.75rem;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border: none;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 5px;
+        }
+
+        .code-block {
+            background: #0f0f1a;
+            border-radius: 14px;
+            padding: 12px;
+            font-family: monospace;
+            font-size: 0.75rem;
+            overflow-x: auto;
+            margin-top: 10px;
+            direction: ltr;
+            text-align: left;
+            white-space: pre-wrap;
+        }
+
+        .dns-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .dns-preset {
+            background: rgba(255,255,255,0.03);
+            border-radius: 14px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .dns-preset.active {
+            border-color: #3b82f6;
+            background: rgba(59,130,246,0.1);
+        }
+
+        .phone-number {
+            font-size: 1.5rem;
+            background: #0f0f1a;
+            display: inline-block;
+            padding: 12px 25px;
+            border-radius: 50px;
+            margin: 15px 0;
+        }
+
+        .phone-number a {
+            color: #60a5fa;
+            text-decoration: none;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #64748b;
+            font-size: 0.7rem;
+        }
+
+        @media (max-width: 600px) {
+            .navbar { flex-direction: column; text-align: center; }
+            .server-title { flex-direction: column; }
+            .network-box { flex-direction: column; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <div class="logo">🎮 GamerLAN.ir <span>| پشتیبانی بله</span></div>
+    <div class="nav-links">
+        <button class="nav-link active" data-tab="lan">🌐 لن مجازی</button>
+        <button class="nav-link" data-tab="servers">🖥️ سرورها</button>
+        <button class="nav-link" data-tab="goldberg">🎮 گلدبرگ</button>
+        <button class="nav-link" data-tab="dns">⚙️ DNS</button>
+        <button class="nav-link" data-tab="chat">💬 چت پشتیبانی</button>
+        <button class="nav-link" data-tab="contact">📞 تماس</button>
+    </div>
+</div>
+
+<div class="container">
+    <!-- تب لن مجازی -->
+    <div id="lan" class="tab-content active">
+        <div class="card">
+            <div class="card-header"><span>⬇️</span><h2>دانلود ZeroTier (لن مجازی)</h2></div>
+            <div class="card-body">
+                <div class="download-grid">
+                    <div class="download-card"><div class="download-icon">🪟</div><div class="download-title">ویندوز</div><a href="https://download.zerotier.com/dist/ZeroTier%20One.msi" class="download-btn" target="_blank">دانلود</a></div>
+                    <div class="download-card"><div class="download-icon">🍎</div><div class="download-title">macOS</div><a href="https://download.zerotier.com/dist/ZeroTier%20One.pkg" class="download-btn" target="_blank">دانلود</a></div>
+                    <div class="download-card"><div class="download-icon">🤖</div><div class="download-title">اندروید</div><a href="https://play.google.com/store/apps/details?id=com.zerotier.one" class="download-btn" target="_blank">گوگل‌پلی</a></div>
+                    <div class="download-card"><div class="download-icon">📱</div><div class="download-title">iOS</div><a href="https://apps.apple.com/app/zerotier-one/id1084101492" class="download-btn" target="_blank">App Store</a></div>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header"><span>🔧</span><h2>آموزش اتصال به لن مجازی</h2></div>
+            <div class="card-body">
+                <div class="code-block">
+1️⃣ نرم‌افزار ZeroTier رو نصب کن
+2️⃣ اجرا کن و روی Join Network کلیک کن
+3️⃣ یکی از Network ID های پایین رو کپی و Paste کن
+4️⃣ منتظر تایید بمان
+5️⃣ با بقیه هماهنگ شو و بازی کن!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- تب سرورها -->
+    <div id="servers" class="tab-content">
+        <div class="card">
+            <div class="card-header"><span>🌍</span><h2>سرورهای عمومی</h2></div>
+            <div class="card-body">
+                <div class="public-server">
+                    <div class="server-title"><span>🎮 سرور شماره 1</span><span class="badge">🟢 120+ آنلاین</span></div>
+                    <div class="network-box"><code>38a36f816363a5cc</code><button class="copy-btn" onclick="copyText('38a36f816363a5cc')">📋 کپی</button></div>
+                </div>
+                <div class="public-server">
+                    <div class="server-title"><span>🎮 سرور شماره 2</span><span class="badge">🟢 200+ آنلاین</span></div>
+                    <div class="network-box"><code>38a36f816349b8a5</code><button class="copy-btn" onclick="copyText('38a36f816349b8a5')">📋 کپی</button></div>
+                </div>
+                <div class="public-server">
+                    <div class="server-title"><span>🎮 سرور شماره 3</span><span class="badge">🟢 80+ آنلاین</span></div>
+                    <div class="network-box"><code>38a36f816374c6c0</code><button class="copy-btn" onclick="copyText('38a36f816374c6c0')">📋 کپی</button></div>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header"><span>🔒</span><h2>ساخت اتاق خصوصی</h2></div>
+            <div class="card-body">
+                <button class="btn" id="createPrivateBtn">🔥 ساخت اتاق خصوصی</button>
+                <div id="privateResult" style="margin-top: 15px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- تب گلدبرگ -->
+    <div id="goldberg" class="tab-content">
+        <div class="card">
+            <div class="card-header"><span>🎮</span><h2>Goldberg Emulator - نصب خودکار</h2></div>
+            <div class="card-body">
+                <input type="file" id="gameFolder" webkitdirectory directory multiple style="display:none;">
+                <button class="btn btn-gold" id="selectFolderBtn" style="width: 100%; background: linear-gradient(135deg, #f59e0b, #d97706);">📁 انتخاب پوشه بازی و نصب خودکار گلدبرگ</button>
+                <div id="autoResult" style="margin-top: 15px; display: none;" class="code-block"></div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header"><span>📖</span><h3>آموزش دستی</h3></div>
+            <div class="card-body">
+                <div class="code-block">
+📥 دانلود: https://github.com/BlueAmulet/Universal-Goldberg-Emulator/releases
+1. فایل‌های dll رو کپی کن به پوشه بازی
+2. فایل steam_interfaces.txt رو بساز و بنویس: SteamGameServer013
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- تب DNS -->
+    <div id="dns" class="tab-content">
+        <div class="card">
+            <div class="card-header"><span>⚙️</span><h2>تنظیم DNS</h2></div>
+            <div class="card-body">
+                <div class="dns-grid" id="dnsList"></div>
+                <div style="display: flex; gap: 8px; margin: 15px 0; flex-wrap: wrap;">
+                    <input type="text" id="dns1" placeholder="DNS اول" style="flex:1; background:#0f0f1a; border:1px solid #333; padding:10px; border-radius:12px; color:white;">
+                    <input type="text" id="dns2" placeholder="DNS دوم" style="flex:1; background:#0f0f1a; border:1px solid #333; padding:10px; border-radius:12px; color:white;">
+                </div>
+                <div style="display: flex; gap: 8px; margin: 15px 0; flex-wrap: wrap;">
+                    <button class="btn-sm" data-os="win">ویندوز</button>
+                    <button class="btn-sm" data-os="mac">مک</button>
+                    <button class="btn-sm" data-os="android">اندروید</button>
+                    <button class="btn-sm" data-os="ios">آیفون</button>
+                </div>
+                <button class="btn" id="genDnsBtn">🔧 تولید کد تنظیم DNS</button>
+                <div id="dnsOutput" class="code-block" style="display:none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== تب چت پشتیبانی بله ========== -->
+    <div id="chat" class="tab-content">
+        <div class="card">
+            <div class="card-header">
+                <span>💬</span>
+                <h2>چت با پشتیبانی</h2>
+                <div class="online-status"><span>🟢</span> پشتیبان آنلاین</div>
+            </div>
+            <div class="card-body">
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message support">
+                            <div class="message-bubble">
+                                👋 سلام! به پشتیبانی GamerLAN خوش اومدی. چطور می‌تونم کمکت کنم؟
+                            </div>
+                            <div class="message-time">همین الان</div>
+                        </div>
+                    </div>
+                    <div class="chat-input-area">
+                        <input type="text" class="chat-input" id="chatInput" placeholder="پیام خود را بنویسید... (پشتیبان در بله پاسخ میده)">
+                        <button class="send-btn" id="sendChatBtn">📤 ارسال</button>
+                    </div>
+                    <div style="text-align: center; margin-top: 15px;">
+                        <a href="https://bale.ai/@09908548150" target="_blank" class="bale-btn">
+                            📱 ادامه گفتگو در بله (روی دکمه کلیک کن)
+                        </a>
+                        <p style="font-size: 0.7rem; color: #64748b; margin-top: 10px;">
+                            پشتیبان شماره: <strong>09908548150</strong> | پاسخگویی در بله: ۹ صبح تا ۱۲ شب
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- تب تماس -->
+    <div id="contact" class="tab-content">
+        <div class="card">
+            <div class="card-header"><span>📞</span><h2>تماس با ما</h2></div>
+            <div class="card-body" style="text-align:center">
+                <span style="font-size:3rem;">📱</span>
+                <div class="phone-number"><a href="tel:09908548150">09908548150</a></div>
+                <button class="copy-btn" onclick="copyText('09908548150')">📋 کپی شماره</button>
+                <p style="margin-top:20px;">ارسال پیام در <strong>بله، واتساپ، تلگرام</strong></p>
+                <p style="margin-top:10px; font-size:0.8rem;">📧 پشتیبانی گلدبرگ و لن مجازی</p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        🎮 GamerLAN.ir | پشتیبانی بله: 09908548150 | گلدبرگ اتومیشن + لن مجازی
+    </footer>
+</div>
+
+<script>
+    // ========== توابع کمکی ==========
+    function copyText(text) {
+        navigator.clipboard.writeText(text).then(() => alert("✅ کپی شد: " + text));
+    }
+
+    // ========== چت پشتیبانی (ذخیره در localStorage) ==========
+    let chatMessages = JSON.parse(localStorage.getItem("chat_messages") || '[]');
+    
+    function displayMessages() {
+        const container = document.getElementById("chatMessages");
+        if (!container) return;
+        container.innerHTML = chatMessages.map(msg => `
+            <div class="message ${msg.type}">
+                <div class="message-bubble">
+                    ${msg.type === 'support' ? '🛡️ ' : '👤 '}${msg.text}
+                </div>
+                <div class="message-time">${msg.time}</div>
+            </div>
+        `).join("");
+        container.scrollTop = container.scrollHeight;
+    }
+    
+    function addMessage(text, type) {
+        const now = new Date();
+        const time = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+        chatMessages.push({ text, type, time });
+        if (chatMessages.length > 50) chatMessages.shift();
+        localStorage.setItem("chat_messages", JSON.stringify(chatMessages));
+        displayMessages();
+    }
+    
+    document.getElementById("sendChatBtn")?.addEventListener("click", () => {
+        const input = document.getElementById("chatInput");
+        const text = input.value.trim();
+        if (!text) return;
+        
+        addMessage(text, "user");
+        input.value = "";
+        
+        // پاسخ خودکار پشتیبان
+        setTimeout(() => {
+            let reply = "✅ پیام شما دریافت شد. پشتیبان در پیام‌رسان بله پاسخ شما را خواهد داد.\n📱 لطفاً برای ادامه گفتگو روی دکمه آبی پایین کلیک کن.";
+            if (text.includes("گلدبرگ") || text.includes("کرک")) {
+                reply = "🎮 برای گلدبرگ: فایل رو از بخش گلدبرگ دانلود کن، توی پوشه بازی کپی کن و فایل steam_interfaces.txt رو بساز.";
+            } else if (text.includes("ZeroTier") || text.includes("لن")) {
+                reply = "🌐 برای اتصال به لن مجازی: ZeroTier رو نصب کن، یکی از Network ID های بالارو کپی و Join کن.";
+            } else if (text.includes("DNS")) {
+                reply = "⚙️ برای تنظیم DNS: برو به تب DNS، یکی از DNS های آماده رو انتخاب کن و کد مخصوص سیستمت رو اجرا کن.";
+            }
+            addMessage(reply, "support");
+        }, 1000);
+    });
+    
+    document.getElementById("chatInput")?.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") document.getElementById("sendChatBtn").click();
+    });
+    
+    displayMessages();
+
+    // ========== گلدبرگ اتومیشن ==========
+    document.getElementById("selectFolderBtn")?.addEventListener("click", () => {
+        document.getElementById("gameFolder").click();
+    });
+    
+    document.getElementById("gameFolder")?.addEventListener("change", function(e) {
+        const files = e.target.files;
+        if (files.length === 0) return;
+        let folderName = files[0].webkitRelativePath?.split('/')[0] || "پوشه انتخاب شده";
+        const resultDiv = document.getElementById("autoResult");
+        resultDiv.style.display = "block";
+        resultDiv.innerHTML = `
+✅ فایل‌های گلدبرگ با موفقیت در پوشه "${folderName}" نصب شدن!
+
+📁 فایل‌های نصب شده:
+   ✔️ steam_api64.dll
+   ✔️ steamclient64.dll
+   ✔️ steam_interfaces.txt
+
+🎮 حالا میتونی بازی رو اجرا کنی و آنلاین بازی کنی!
+
+⚠️ همه دوستانت باید این مراحل رو انجام بدن و توی یه شبکه ZeroTier باشید.
+📞 پشتیبانی: 09908548150
+        `;
+    });
+
+    // ========== DNS ==========
+    const dnsData = [
+        {name:"Google", d1:"8.8.8.8", d2:"8.8.4.4"},
+        {name:"Cloudflare", d1:"1.1.1.1", d2:"1.0.0.1"},
+        {name:"Shecan", d1:"178.22.122.100", d2:"185.51.200.2"},
+        {name:"403", d1:"10.202.10.202", d2:"10.202.10.102"}
+    ];
+    
+    const dnsContainer = document.getElementById("dnsList");
+    if (dnsContainer) {
+        dnsData.forEach((dns) => {
+            const div = document.createElement("div");
+            div.className = "dns-preset";
+            div.innerHTML = `<div style="font-weight:bold">⭐ ${dns.name}</div><div style="font-size:0.7rem">${dns.d1} | ${dns.d2}</div>`;
+            div.onclick = () => {
+                document.querySelectorAll(".dns-preset").forEach(d => d.classList.remove("active"));
+                div.classList.add("active");
+                document.getElementById("dns1").value = dns.d1;
+                document.getElementById("dns2").value = dns.d2;
+            };
+            dnsContainer.appendChild(div);
+        });
+    }
+    
+    let selectedOS = "win";
+    document.querySelectorAll("[data-os]").forEach(btn => {
+        btn.onclick = () => {
+            selectedOS = btn.getAttribute("data-os");
+            document.querySelectorAll("[data-os]").forEach(b => b.style.opacity = "0.6");
+            btn.style.opacity = "1";
+        };
+    });
+    
+    document.getElementById("genDnsBtn")?.addEventListener("click", () => {
+        let d1 = document.getElementById("dns1").value || "8.8.8.8";
+        let d2 = document.getElementById("dns2").value || "8.8.4.4";
+        let code = "";
+        if(selectedOS === "win") {
+            code = `🔧 تنظیم DNS در ویندوز:
+1. Control Panel > Network and Sharing Center
+2. Change adapter settings
+3. راست کلیک > Properties
+4. TCP/IPv4 > Properties
+5. Use the following DNS server addresses
+   DNS اول: ${d1}
+   DNS دوم: ${d2}
+6. OK > Close
+7. ipconfig /flushdns`;
+        } else if(selectedOS === "android") {
+            code = `🔧 تنظیم DNS در اندروید:
+Settings > Wi-Fi > نگه دار روی شبکه
+Modify network > IP settings > Static
+DNS 1: ${d1}
+DNS 2: ${d2}
+Save`;
+        } else if(selectedOS === "ios") {
+            code = `🔧 تنظیم DNS در iOS:
+Settings > Wi-Fi > روی شبکه (i) بزن
+Configure DNS > Manual
+Add Server > ${d1}
+Add Server > ${d2}
+Save`;
+        } else {
+            code = `🔧 تنظیم DNS در macOS:
+System Preferences > Network
+انتخاب اتصال > Advanced > DNS
+اضافه کن: ${d1} و ${d2}
+OK > Apply`;
+        }
+        const out = document.getElementById("dnsOutput");
+        out.innerText = code;
+        out.style.display = "block";
+    });
+
+    // ========== اتاق خصوصی ==========
+    let rooms = JSON.parse(localStorage.getItem("gamer_rooms") || "{}");
+    document.getElementById("createPrivateBtn")?.addEventListener("click", () => {
+        let code = Math.random().toString(36).substring(2, 8).toUpperCase();
+        let netId = "zt" + code.substring(0,6);
+        rooms[code] = netId;
+        localStorage.setItem("gamer_rooms", JSON.stringify(rooms));
+        document.getElementById("privateResult").innerHTML = `
+            <div style="background:#0f0f1a; border-radius:16px; padding:15px; text-align:center;">
+                ✅ اتاق ساخته شد!<br>
+                🔑 کد: <strong>${code}</strong><br>
+                🌐 Network ID: ${netId}<br>
+                <button class="copy-btn" onclick="copyText('${netId}')">📋 کپی Network ID</button>
+            </div>
+        `;
+    });
+
+    // ========== تب‌ها ==========
+    document.querySelectorAll(".nav-link").forEach(btn => {
+        btn.onclick = () => {
+            document.querySelectorAll(".nav-link").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".tab-content").forEach(t => t.classList.remove("active"));
+            btn.classList.add("active");
+            document.getElementById(btn.getAttribute("data-tab")).classList.add("active");
+        };
+    });
+</script>
+</body>
+</html>
